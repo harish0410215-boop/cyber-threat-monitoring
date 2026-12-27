@@ -1,0 +1,76 @@
+body {
+  margin: 0;
+  padding: 2rem;
+  background: #07101f;
+  color: #e6f1ff;
+  font-family: system-ui, sans-serif;
+}
+h1 { color: #22d3ee; }
+.card { max-width: 320px; margin: 10vh auto; padding: 2rem; background: #0e1c35; border-radius: 10px; }
+label { display: block; margin-bottom: 1rem; }
+input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 8px;
+  background: #07101f; color: inherit; border: 1px solid #2b4a73; border-radius: 6px; }
+button { padding: 9px 18px; background: #22d3ee; color: #07101f; border: 0; border-radius: 6px; cursor: pointer; }
+[role="alert"] { color: #fca5a5; }
+body { padding: 0; }
+.shell { display: flex; min-height: 100vh; }
+nav { width: 220px; padding: 1rem; background: #040a15; }
+nav h1 { font-size: 1.1rem; }
+nav button { display: flex; gap: 10px; align-items: center; width: 100%; background: none; color: #a9c1e0; text-align: left; }
+nav button.active { background: #13294b; color: #22d3ee; }
+main { flex: 1; min-width: 0; padding: 1.5rem; }
+.cards, .grid { display: grid; gap: 1rem; margin: 1rem 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.panel { background: #0e1c35; border: 1px solid #1d3357; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; min-width: 0; }
+.cards .panel, .grid .panel { margin: 0; }
+.panel h2 { margin-top: 0; font-size: 1rem; }
+.cards strong { font-size: 1.5rem; }
+.narrow { max-width: 420px; }
+.chart { position: relative; height: 260px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #1d3357; white-space: nowrap; }
+.badge { padding: 2px 8px; border-radius: 99px; background: #13294b; }
+.Normal, .Low { color: #34d399; }
+.Suspicious, .Medium { color: #fbbf24; }
+.Anomalous, .High { color: #f87171; }
+.notice { color: #60a5fa; }
+@media (max-width: 700px) { .shell { flex-direction: column; } nav { width: auto; } .grid { grid-template-columns: 1fr; } }
+button:disabled { opacity: 0.4; cursor: default; }
+/* Login page background */
+body:has(form.card) {
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(34,211,238,.08) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(34,211,238,.08) 1px, transparent 1px) 0 0 / 40px 40px,
+    #07101f;
+}
+body:has(form.card)::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 900px;
+  height: 900px;
+  top: calc(50% - 450px);
+  left: calc(50% - 450px);
+  border-radius: 50%;
+  background:
+    conic-gradient(rgba(34,211,238,.3), transparent 70deg),
+    repeating-radial-gradient(circle, transparent 0 89px, rgba(34,211,238,.3) 90px 91px);
+  animation: radar 6s linear infinite;
+}
+@keyframes radar { to { transform: rotate(360deg); } }
+form.card {
+  border: 1px solid #22d3ee;
+  box-shadow: 0 0 40px rgba(34,211,238,.35);
+}
+form.card::before {
+  content: "🛡️ AI Cyber Threat Detection & Monitoring";
+  display: block;
+  font-weight: 700;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(form.card)::before { animation: none; }
+}
