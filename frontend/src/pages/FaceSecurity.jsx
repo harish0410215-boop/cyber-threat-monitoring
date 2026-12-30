@@ -3,6 +3,23 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, ShieldCheck, UserCheck } from 'lucide-react'
 import { api } from '../services/api.js'
 
+function Photo({ id }) {
+  const [src, setSrc] = useState('')
+
+  useEffect(() => {
+    let url
+    fetch(`/api/face/alerts/${id}/photo`, {
+      headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` }
+    })
+      .then(r => (r.ok ? r.blob() : null))
+      .then(blob => { if (blob) setSrc(url = URL.createObjectURL(blob)) })
+      .catch(() => {})
+    return () => url && URL.revokeObjectURL(url)
+  }, [id])
+
+  return src ? <img src={src} alt="Unknown person" width="80" style={{ borderRadius: 8 }} /> : null
+}
+
 export default function FaceSecurity() {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -16,6 +33,15 @@ export default function FaceSecurity() {
 
   const loadAlerts = () => api('/face/alerts').then(setAlerts).catch(e => setMessage(e.message))
   useEffect(() => { loadAlerts() }, [])
+
+  async function removeAlert(id) {
+    try {
+      await api(`/face/alerts/${id}`, { method: 'DELETE' })
+      await loadAlerts()
+    } catch (error) {
+      setMessage(error.message)
+    }
+  }
 
   async function verifyMyFace() {
     const video = videoRef.current
@@ -160,7 +186,7 @@ export default function FaceSecurity() {
               checked={consent}
               onChange={e => setConsent(e.target.checked)}
             />
-            I consent to registering my face.
+            I consent to face registration and checking. If a face does not match, its photo is saved as a security record.
           </label>
         </p>
 
@@ -198,7 +224,11 @@ export default function FaceSecurity() {
         <h3>Unknown face alerts</h3>
         {alerts.length === 0 && <p>No alerts yet.</p>}
         {alerts.map(a => (
-          <p key={a.id}>🚨 {new Date(a.time).toLocaleString()} (distance {a.distance})</p>
+          <div key={a.id}>
+            <p>🚨 {new Date(a.time).toLocaleString()} (distance {a.distance})</p>
+            {a.photo && <Photo id={a.id} />}
+            <button onClick={() => removeAlert(a.id)}>Delete</button>
+          </div>
         ))}
       </section>
     </div>

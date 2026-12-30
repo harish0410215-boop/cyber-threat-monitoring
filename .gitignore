@@ -5,3 +5,6 @@ node_modules/
 dist/
 database/*.db
 *.joblib
+
+# Intruder photos are personal data: never upload them
+database/intruders/
