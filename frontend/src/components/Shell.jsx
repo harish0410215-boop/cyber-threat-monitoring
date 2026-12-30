@@ -24,6 +24,7 @@ import Overview from '../pages/Overview.jsx'
 import Settings from '../pages/Settings.jsx'
 import FaceSecurity from '../pages/FaceSecurity.jsx'
 
+import ChatBox from './ChatBox.jsx'
 import useData from '../hooks/useData.js'
 
 const pages = [
@@ -88,6 +89,7 @@ export default function Shell({ user, onLogout, error }) {
             />
           : <p>Loading…</p>}
       </main>
+      <ChatBox />
     </div>
   )
 }
