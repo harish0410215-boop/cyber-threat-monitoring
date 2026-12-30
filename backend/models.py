@@ -87,3 +87,11 @@ class FaceAlert(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     distance: Mapped[float]  # LBPH distance: lower means more similar
     created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class LoginAlert(Base):
+    __tablename__ = "login_alerts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50))
+    ip: Mapped[str] = mapped_column(String(45))
+    created_at: Mapped[datetime] = mapped_column(default=now)
