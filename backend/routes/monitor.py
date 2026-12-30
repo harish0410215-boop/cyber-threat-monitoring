@@ -157,3 +157,19 @@ def save_settings(body: SettingsIn, db: Session = Depends(get_db)):
         db.merge(Setting(key=key, value=str(value)))
     db.commit()
     return body
+
+
+@router.get("/reports/events")
+def report_events(start: datetime, end: datetime,
+                  severity: Literal["Low", "Medium", "High"] | None = None,
+                  db: Session = Depends(get_db)):
+    """Events between two times, newest first (at most 5000)."""
+    def utc(value):  # the database stores UTC without a time zone
+        return value.astimezone(timezone.utc).replace(tzinfo=None) if value.tzinfo else value
+
+    query = (select(NetworkEvent, Threat).join(Threat, Threat.event_id == NetworkEvent.id)
+             .where(NetworkEvent.timestamp >= utc(start), NetworkEvent.timestamp < utc(end))
+             .order_by(NetworkEvent.id.desc()).limit(5000))
+    if severity:
+        query = query.where(Threat.severity == severity)
+    return [{**as_dict(e), "detection": as_dict(t)} for e, t in db.execute(query)]

@@ -8,6 +8,26 @@ export default function Live() {
   const [events, setEvents] = useState([])
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [sound, setSound] = useState(true)
+  const audio = useRef(null)
+  const soundOn = useRef(true)
+  soundOn.current = sound
+
+  function beep() {
+    const ctx = audio.current
+    if (!ctx || !soundOn.current) return
+    const tone = ctx.createOscillator()
+    tone.frequency.value = 880
+    tone.connect(ctx.destination)
+    tone.start()
+    tone.stop(ctx.currentTime + 0.3)
+  }
+
+  function start() {
+    audio.current ||= new AudioContext() // browsers allow sound only after a click
+    audio.current.resume()
+    send('start')
+  }
 
   useEffect(() => {
     const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
@@ -22,6 +42,7 @@ export default function Live() {
         setConnected(true)
         setRunning(data.running)
       } else {
+        if (data.event.detection.severity === 'High') beep()
         setEvents((old) => [data.event, ...old].slice(0, 50))
       }
     }
@@ -45,9 +66,11 @@ export default function Live() {
     <section className="panel">
       <h2>Live monitoring (simulated)</h2>
       <p>Status: {!connected ? 'Disconnected' : running ? 'Monitoring' : 'Stopped'}</p>
-      <button disabled={!connected || running} onClick={() => send('start')}>Start monitoring</button>{' '}
+      <button disabled={!connected || running} onClick={start}>Start monitoring</button>{' '}
       <button disabled={!connected || !running} onClick={() => send('stop')}>Stop</button>{' '}
       {error && <button onClick={() => setAttempt(attempt + 1)}>Reconnect</button>}
+      <label><input type="checkbox" style={{ display: 'inline', width: 'auto' }} checked={sound}
+        onChange={(e) => setSound(e.target.checked)} /> Sound on high-severity events</label>
       {error && <p role="alert">{error}</p>}
       <Table
         empty="No events yet. Press Start monitoring."
